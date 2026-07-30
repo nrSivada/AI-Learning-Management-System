@@ -100,10 +100,51 @@ const generateQuiz= async(req, res)=>{
         });
     }
     catch(error){
+        console.log(error);
+
         res.status(500).send({
             message:"Server error."
         })
     }
 }
 
-module.exports= {summarizeNotes, askQuestion, generateQuiz};
+const generateFlashCards= async(req, res)=>{
+    try{
+        const {notes}=req.body;
+
+        if(!notes){
+            return res.status(404).send({
+                message:"Notes are required."
+            })
+        }
+
+        const prompt=`You are an expert teacher.
+        Generate exactly 10 flashcards from the notes below.
+        Rule:
+        -Every flash card must contain:
+        Front:
+        Back:
+        -Keep answers concise.
+        -Return the flashcards in Markdown format.
+        Notes:
+        ${notes}
+        `;
+
+        const result= await model.generateContent(prompt);
+
+        const flashcards=result.response.text();
+
+        res.status(200).send({
+            success:true,
+            flashcards,
+        });
+    }
+    catch(error){
+        console.log(error);
+        res.status(500).send({
+            message:"Server error."
+        })
+    }
+}
+
+module.exports= {summarizeNotes, askQuestion, generateQuiz, generateFlashCards};
