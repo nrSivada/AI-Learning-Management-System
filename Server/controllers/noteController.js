@@ -32,4 +32,26 @@ const createNote= async(req, res)=>{
     }
 }
 
-module.exports={createNote,}
+const getAllNotes= async(req, res)=>{
+    try{
+
+        const notes= await Note.find({
+            user:req.user.id
+        }).sort({createdAt:-1});
+
+        res.status(200).send({
+            success:true,
+            count:notes.length,
+            notes,
+        });
+    }
+    catch(error){
+        console.log(error);
+
+        res.status(500).send({
+            message:"Server error."
+        });
+    }
+};
+
+module.exports={createNote, getAllNotes}
