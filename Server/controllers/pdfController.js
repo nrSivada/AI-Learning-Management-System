@@ -1,39 +1,112 @@
 const fs = require("fs");
 const pdfParse = require("pdf-parse");
+const model = require("../config/ai");
+const PdfParse = require("pdf-parse");
 
 const uploadPDF = async (req, res) => {
     try {
-
         if (!req.file) {
             return res.status(400).json({
-                message: "Please upload a PDF."
+                success: false,
+                message: "Please upload a PDF"
             });
         }
 
-        // Read uploaded PDF
         const dataBuffer = fs.readFileSync(req.file.path);
 
-        // Extract text
         const pdfData = await pdfParse(dataBuffer);
+
+        const prompt = `
+You are an AI tutor.
+
+Summarize the following study material.
+
+Rules:
+1. Keep the summary concise.
+2. Use bullet points.
+3. Highlight important concepts.
+4. Do not add information that is not present.
+
+Study Material:
+
+${pdfData.text}
+`;
+
+        const result = await model.generateContent(prompt);
+
+        const response = await result.response;
+
+        const summary = response.text();
 
         res.status(200).json({
             success: true,
             filename: req.file.filename,
             pages: pdfData.numpages,
-            text: pdfData.text
+            summary
         });
 
     } catch (error) {
-
         console.error(error);
 
         res.status(500).json({
+            success: false,
             message: "Server Error"
         });
-
     }
 };
 
-module.exports = {
-    uploadPDF
-};
+const askPDFQuestion=async(req, res)=>{
+    try{
+
+        if(!req.file){
+            return res.status(404).send({
+                success:false,
+                message:"Please upload a file."
+            });
+        }
+
+        const{question}=req.body;
+
+        if(!question){
+            return res.status(404).send({
+                success:false,
+                message:"Question is required."
+            });
+        }
+
+        const databuffer= fs.readFileSync(req.file.path);
+
+        const pdfData= await pdfParse(databuffer);
+
+        const prompt= `You are an AI tutor.
+        Answer Only using the study material below.
+        If the answer is not present in the pdf, reply:
+        "I couldn't find this information in the uploaded pdf."
+        Study material:
+        ${pdfData.text}
+        Question:
+        ${question}
+        `;
+
+        const result= await model.generateContent(prompt);
+
+        const answer= result.response.text();
+
+        res.status(400).send({
+            success:true,
+            question,
+            answer
+        });
+
+
+    }
+    catch(error){
+        console.log(error);
+
+        res.status(500).send({
+            message:"Server error"
+        });
+    }
+}
+
+module.exports = { uploadPDF, askPDFQuestion};
