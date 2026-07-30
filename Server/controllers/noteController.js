@@ -1,0 +1,35 @@
+const Note= require("../models/Note");
+
+const createNote= async(req, res)=>{
+    try{
+        const{title, subject, content}= req.body;
+
+        if(!title|| !subject|| !content){
+            return res.status(400).send({
+                message:"All fields are required."
+            });
+        }
+
+        const note= await Note.create({
+            title,
+            subject,
+            content,
+            user: req.user.id,
+        });
+
+        res.status(200).send({
+            success: true,
+            message:"note created successfully.",
+            note,
+        });
+
+    }
+    catch(error){
+        console.log(error);
+        res.status(500).send({
+            message:"Server error."
+        });
+    }
+}
+
+module.exports={createNote,}
