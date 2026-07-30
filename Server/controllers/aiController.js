@@ -69,4 +69,41 @@ const askQuestion = async(req, res)=>{
     }
 }
 
-module.exports= {summarizeNotes, askQuestion};
+const generateQuiz= async(req, res)=>{
+    try{
+        const{notes}=req.body;
+
+        if(!notes){
+            return res.status(404).send({
+                message:"Notes are required."
+            })
+        }
+
+        const prompt= `You are an expert teacher.
+        Generate exactly 5 multiple choice questions from the notes below.
+        Rules:
+        -Each question must have 4 options.
+        -Mention the correct answer after every question.
+        -Keep the question simple.
+        -Return the output in clean markdown.
+        Notes:
+        ${notes}
+        `;
+
+        const result= await model.generateContent(prompt);
+
+        const quiz=result.response.text();
+
+        res.status(200).send({
+            success:true,
+            quiz,
+        });
+    }
+    catch(error){
+        res.status(500).send({
+            message:"Server error."
+        })
+    }
+}
+
+module.exports= {summarizeNotes, askQuestion, generateQuiz};
