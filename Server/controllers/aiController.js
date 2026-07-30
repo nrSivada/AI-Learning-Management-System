@@ -147,4 +147,54 @@ const generateFlashCards= async(req, res)=>{
     }
 }
 
-module.exports= {summarizeNotes, askQuestion, generateQuiz, generateFlashCards};
+const generateStudyPlan= async(req, res)=>{
+    try{
+        const{subject, daysLeft, dailyHours}= req.body;
+
+        if(!subject || !daysLeft || !dailyHours){
+            return res.status(404).send({
+                message: "All fields are required."
+            })
+        }
+
+        const prompt = `
+You are an AI Study Planner.
+
+Create a study plan for exactly ${daysLeft} days.
+
+Subject: ${subject}
+
+Available Days: ${daysLeft}
+
+Daily Study Hours: ${dailyHours}
+
+Rules:
+1. Generate EXACTLY ${daysLeft} days.
+2. Do not generate extra days.
+3. Include one revision day after every 7 study days.
+4. Make the last day a mock test.
+5. Cover the complete ${subject} syllabus.
+6. Return ONLY the study plan in Markdown.
+`;
+
+
+
+        const result= await model.generateContent(prompt);
+
+        const studyPlan= result.response.text();
+
+        res.status(200).send({
+            success:true,
+            studyPlan
+        });
+    }
+    catch(error){
+        console.log(error);
+
+        res.status(500).send({
+            message:"Server error."
+        })
+    }
+}
+
+module.exports= {summarizeNotes, askQuestion, generateQuiz, generateFlashCards, generateStudyPlan};
