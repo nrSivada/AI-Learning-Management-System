@@ -6,6 +6,7 @@ const connectDB= require("./config/db")
 const authRoutes= require("./routes/authRoutes")
 const noteRoutes= require("./routes/noteRoutes")
 const aiRoutes= require("./routes/aiRoutes")
+const pdfRoutes= require("./routes/pdfRoutes")
 
 const app=express()
 
@@ -19,6 +20,8 @@ app.use("/api/auth", authRoutes);
 app.use("/api/notes", noteRoutes);
 
 app.use("/api/ai", aiRoutes);
+
+app.use("/api/pdf", pdfRoutes);
 
 app.get("/", (req,res)=> {
     res.send("AI Learning Assistant Backend is running....")

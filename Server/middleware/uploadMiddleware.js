@@ -15,15 +15,24 @@ const storage = multer.diskStorage({
     }
 });
 
-// Accept only PDFs
-const fileFilter = (req, file, cb) => {
 
-    if (file.mimetype === "application/pdf") {
+const fileFilter = (req, file, cb) => {
+    console.log("Original Name:", file.originalname);
+    console.log("Mime Type:", file.mimetype);
+
+    const isPdfMime =
+        file.mimetype === "application/pdf" ||
+        file.mimetype === "application/octet-stream";
+
+    const isPdfExtension = file.originalname
+        .toLowerCase()
+        .endsWith(".pdf");
+
+    if (isPdfMime && isPdfExtension) {
         cb(null, true);
     } else {
         cb(new Error("Only PDF files are allowed!"), false);
     }
-
 };
 
 const upload = multer({
