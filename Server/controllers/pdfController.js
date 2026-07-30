@@ -109,4 +109,52 @@ const askPDFQuestion=async(req, res)=>{
     }
 }
 
-module.exports = { uploadPDF, askPDFQuestion};
+const generatePDFQuiz = async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({
+                success: false,
+                message: "Please upload a PDF"
+            });
+        }
+
+        const { numberOfQuestions } = req.body;
+
+        const dataBuffer = fs.readFileSync(req.file.path);
+        const pdfData = await pdfParse(dataBuffer);
+
+        const prompt = `
+You are an expert teacher.
+
+Generate ${numberOfQuestions || 10} multiple-choice questions
+from the study material below.
+
+Rules:
+- 4 options each
+- Mention the correct answer
+- Use only the uploaded PDF
+
+Study Material:
+
+${pdfData.text}
+`;
+
+        const result = await model.generateContent(prompt);
+        const quiz = result.response.text();
+
+        res.status(200).json({
+            success: true,
+            quiz
+        });
+
+    } catch (error) {
+        console.log(error);
+
+        res.status(500).json({
+            success: false,
+            message: "Server Error"
+        });
+    }
+};
+
+module.exports = { uploadPDF, askPDFQuestion, generatePDFQuiz};
