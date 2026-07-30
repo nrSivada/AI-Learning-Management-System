@@ -16,3 +16,8 @@ dist/
 build/
 
 server/.env
+
+uploads/
+
+.postman/
+postman/
