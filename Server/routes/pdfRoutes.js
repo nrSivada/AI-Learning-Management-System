@@ -4,11 +4,12 @@ const router = express.Router();
 const protect = require("../middleware/authMiddleware");
 const upload = require("../middleware/uploadMiddleware");
 
-const {uploadPDF, askPDFQuestion, generatePDFQuiz} = require("../controllers/pdfController");
+const {uploadPDF, askPDFQuestion, generatePDFQuiz, generatePDFFlashcards} = require("../controllers/pdfController");
 
 router.post("/upload", protect, upload.single("pdf"), uploadPDF);
 router.post("/ask", protect, upload.single("pdf"), askPDFQuestion);
 router.post("/quiz", protect, upload.single("pdf"), generatePDFQuiz);
+router.post("/flashcards", protect, upload.single("pdf"), generatePDFFlashcards);
 
 
 module.exports = router;

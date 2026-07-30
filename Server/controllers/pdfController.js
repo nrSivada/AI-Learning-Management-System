@@ -157,4 +157,53 @@ ${pdfData.text}
     }
 };
 
-module.exports = { uploadPDF, askPDFQuestion, generatePDFQuiz};
+const generatePDFFlashcards = async(req, res)=>{
+    try{
+        if(!req.file){
+            return res.status(400).send({
+                success:false,
+                message:"Please upload a file."
+            });
+        }
+
+        const {numberOfFlashcards}=req.body;
+
+        const dataBuffer= fs.readFileSync(req.file.path);
+
+        const pdfData= await pdfParse(dataBuffer);
+
+        const prompt=`You are an AI tutor.
+
+Generate ${numberOfFlashcards || 10} flashcards from the study material.
+
+Rules:
+- Front: Question or Topic
+- Back: Short explanation
+- Keep each answer under 40 words.
+- Use only the uploaded PDF.
+
+Study Material:
+
+${pdfData.text}
+`;
+
+const result= await model.generateContent(prompt);
+
+const flashcards= result.response.text();
+
+res.status(200).send({
+    success:true,
+    flashcards
+});
+
+    }
+    catch(error){
+        console.log(error);
+
+        res.status(500).send({
+            message:"Server error."
+        });
+    }
+}
+
+module.exports = { uploadPDF, askPDFQuestion, generatePDFQuiz, generatePDFFlashcards};
