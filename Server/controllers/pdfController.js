@@ -205,5 +205,56 @@ res.status(200).send({
         });
     }
 }
+const generatePDFMindMap = async (req, res) => {
+    try {
 
-module.exports = { uploadPDF, askPDFQuestion, generatePDFQuiz, generatePDFFlashcards};
+        if (!req.file) {
+            return res.status(400).json({
+                success: false,
+                message: "Please upload a PDF"
+            });
+        }
+
+        const dataBuffer = fs.readFileSync(req.file.path);
+        const pdfData = await pdfParse(dataBuffer);
+
+        const prompt = `
+You are an expert teacher.
+
+Read the study material below.
+
+Generate a hierarchical mind map.
+
+Rules:
+- Use Markdown.
+- Use headings and bullet points.
+- Show relationships clearly.
+- Do not include any information not present in the PDF.
+
+Study Material:
+
+${pdfData.text}
+`;
+
+        const result = await model.generateContent(prompt);
+
+        const mindMap = result.response.text();
+
+        res.status(200).json({
+            success: true,
+            mindMap
+        });
+
+    } catch (error) {
+
+        console.log(error);
+
+        res.status(500).json({
+            success: false,
+            message: "Server Error"
+        });
+
+    }
+};
+
+module.exports = { uploadPDF, askPDFQuestion, generatePDFQuiz, generatePDFFlashcards, generatePDFMindMap};
