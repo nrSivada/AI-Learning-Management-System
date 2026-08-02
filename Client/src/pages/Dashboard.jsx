@@ -1,10 +1,9 @@
-import React from 'react'
+// import React from 'react'
 
 const Dashboard = () => {
   return (
-    <div>
-      <h1>Dashboard</h1>
-    </div>
+        <div className="h-screen overflow-hidden bg-gradient-to-br from-slate-950 via-blue-950 to-purple-900 flex items-center justify-center">
+          </div>
   )
 }
 
