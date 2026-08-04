@@ -6,7 +6,7 @@ import QuickActions from "../components/QuickActions";
 
 const Dashboard = () => {
   return (
-    <div className="flex min-h-screen bg-gray-100">
+    <div className="flex min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-purple-900">
 
       <Sidebar />
 

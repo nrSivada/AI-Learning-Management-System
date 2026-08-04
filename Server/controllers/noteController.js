@@ -137,7 +137,7 @@ const deleteNote= async(req, res)=>{
             })
         }
 
-        await Note.deleteOne();
+        await note.deleteOne();
 
         res.status(200).send({
             success: true,

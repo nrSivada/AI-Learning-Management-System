@@ -62,7 +62,6 @@ const Sidebar = () => {
 
   return (
     <>
-      {/* Mobile Menu Button */}
       <button
         className="lg:hidden fixed top-4 left-4 z-50 bg-blue-600 text-white p-2 rounded-lg"
         onClick={() => setOpen(!open)}
@@ -70,7 +69,6 @@ const Sidebar = () => {
         {open ? <X /> : <Menu />}
       </button>
 
-      {/* Overlay */}
       {open && (
         <div
           className="fixed inset-0 bg-black/40 lg:hidden z-40"
@@ -78,7 +76,6 @@ const Sidebar = () => {
         />
       )}
 
-      {/* Sidebar */}
       <aside
         className={`
         fixed lg:static top-0 left-0 z-50
@@ -88,14 +85,12 @@ const Sidebar = () => {
         lg:translate-x-0
       `}
       >
-        {/* Logo */}
         <div className="h-20 flex items-center justify-center border-b">
           <h1 className="text-2xl font-bold text-blue-600">
             LearnAI
           </h1>
         </div>
 
-        {/* Menu */}
         <nav className="mt-6 px-4">
           {menuItems.map((item) => (
             <NavLink
@@ -117,7 +112,6 @@ const Sidebar = () => {
           ))}
         </nav>
 
-        {/* Logout */}
         <div className="absolute bottom-6 w-full px-4">
           <button className="w-full flex items-center gap-3 p-3 rounded-xl text-red-500 hover:bg-red-50">
             <LogOut size={20} />
